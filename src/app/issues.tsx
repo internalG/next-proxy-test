@@ -12,7 +12,9 @@ export default function IssuesList({ page = 1 }: { page?: number }) {
   const { data, error, isLoading } = useSWR(key, fetcher);
 
   if (error) return <div>加载失败: {error.message}</div>;
-  if (isLoading) return <div>加载中…</div>;
+  // fix the wrong loading state in ssr. data is pre-fetched in fallback.
+  // https://swr.vercel.app/docs/with-nextjs#pre-rendering-with-default-data
+  if (isLoading && !data) return <div>加载中…</div>;
 
   return (
     <ul className="space-y-3">
