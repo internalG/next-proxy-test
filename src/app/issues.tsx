@@ -2,7 +2,7 @@
 "use client";
 
 import useSWRInfinite from "swr/infinite";
-import { PAGE_SIZE } from "./github";
+import { getIssues, PAGE_SIZE } from "./github";
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
@@ -13,12 +13,19 @@ const getKey = (pageIndex: number, previousPageData: any[]) => {
   }`;
 };
 
+const serverData = await getIssues(1); // page 1
+
 export default function IssuesList() {
+  // [`fallback` prop does not work for useSWRInfinite · Issue #2234 · vercel/swr](https://github.com/vercel/swr/issues/2234)
   const { data, error, isLoading, isValidating, size, setSize } =
-    useSWRInfinite(getKey, fetcher);
+    useSWRInfinite(getKey, fetcher, {
+  fallbackData: [
+    serverData
+  ],
+});
 
   if (error) return <div>加载失败: {error.message}</div>;
-  if (isLoading) return <div>加载中…</div>;
+  if (isLoading && !data) return <div>加载中…</div>;
 
   const issues = data ? ([] as any[]).concat(...data) : [];
   const isEmpty = issues.length === 0;
